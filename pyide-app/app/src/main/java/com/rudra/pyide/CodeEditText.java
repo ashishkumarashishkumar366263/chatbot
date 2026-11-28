@@ -39,6 +39,16 @@ public class CodeEditText extends AppCompatEditText {
     private Runnable task;
     private boolean highlighting = false;
 
+    public interface CursorListener { void onCursor(int selStart); }
+    private CursorListener cursorListener;
+    public void setCursorListener(CursorListener l) { this.cursorListener = l; }
+
+    @Override
+    protected void onSelectionChanged(int selStart, int selEnd) {
+        super.onSelectionChanged(selStart, selEnd);
+        if (cursorListener != null) cursorListener.onCursor(selStart);
+    }
+
     public CodeEditText(Context c) { super(c); init(); }
     public CodeEditText(Context c, AttributeSet a) { super(c, a); init(); }
 
