@@ -9,6 +9,7 @@ on:
       - "admin-app/**"
       - "bot-app/**"
       - "gallery-app/**"
+      - "pyide-app/**"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch: {}
 
@@ -64,6 +65,14 @@ jobs:
         working-directory: gallery-app
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Make pyide gradlew executable
+        working-directory: pyide-app
+        run: chmod +x ./gradlew
+
+      - name: Build PyIDE debug APK (Chaquopy/Python)
+        working-directory: pyide-app
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
@@ -73,6 +82,7 @@ jobs:
             admin-app/app/build/outputs/apk/debug/app-debug.apk
             bot-app/app/build/outputs/apk/debug/app-debug.apk
             gallery-app/app/build/outputs/apk/debug/app-debug.apk
+            pyide-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: Commit APKs into repo (dist/)
@@ -82,8 +92,9 @@ jobs:
           cp admin-app/app/build/outputs/apk/debug/app-debug.apk dist/admin-app-debug.apk
           cp bot-app/app/build/outputs/apk/debug/app-debug.apk dist/bot-app-debug.apk
           cp gallery-app/app/build/outputs/apk/debug/app-debug.apk dist/gallery-app-debug.apk
+          cp pyide-app/app/build/outputs/apk/debug/app-debug.apk dist/pyide-app-debug.apk
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f dist/app-debug.apk dist/admin-app-debug.apk dist/bot-app-debug.apk dist/gallery-app-debug.apk
+          git add -f dist/app-debug.apk dist/admin-app-debug.apk dist/bot-app-debug.apk dist/gallery-app-debug.apk dist/pyide-app-debug.apk
           git commit -m "Build all APK artifacts [skip ci]" || echo "no changes"
           git push origin HEAD:${GITHUB_REF_NAME}
