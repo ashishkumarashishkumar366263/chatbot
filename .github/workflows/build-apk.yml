@@ -65,6 +65,11 @@ jobs:
         working-directory: gallery-app
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Set up Python 3.11 (Chaquopy buildPython)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Make pyide gradlew executable
         working-directory: pyide-app
         run: chmod +x ./gradlew
