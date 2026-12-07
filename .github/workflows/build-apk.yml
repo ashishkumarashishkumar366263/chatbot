@@ -1,0 +1,105 @@
+name: Build AUTO TOKEN APK
+
+on:
+  push:
+    branches:
+      - "claude/java-project-apk-1zhidv"
+    paths:
+      - "android-app/**"
+      - "admin-app/**"
+      - "bot-app/**"
+      - "gallery-app/**"
+      - "pyide-app/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+
+      - name: Make gradlew executable
+        working-directory: android-app
+        run: chmod +x ./gradlew
+
+      - name: Build debug APK
+        working-directory: android-app
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Make admin gradlew executable
+        working-directory: admin-app
+        run: chmod +x ./gradlew
+
+      - name: Build Admin debug APK
+        working-directory: admin-app
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Make bot gradlew executable
+        working-directory: bot-app
+        run: chmod +x ./gradlew
+
+      - name: Build Bot Automation debug APK
+        working-directory: bot-app
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Make gallery gradlew executable
+        working-directory: gallery-app
+        run: chmod +x ./gradlew
+
+      - name: Build Gallery debug APK
+        working-directory: gallery-app
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Set up Python 3.11 (Chaquopy buildPython)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Make pyide gradlew executable
+        working-directory: pyide-app
+        run: chmod +x ./gradlew
+
+      - name: Build PyIDE debug APK (Chaquopy/Python)
+        working-directory: pyide-app
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoToken-apks
+          path: |
+            android-app/app/build/outputs/apk/debug/app-debug.apk
+            admin-app/app/build/outputs/apk/debug/app-debug.apk
+            bot-app/app/build/outputs/apk/debug/app-debug.apk
+            gallery-app/app/build/outputs/apk/debug/app-debug.apk
+            pyide-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Commit APKs into repo (dist/)
+        run: |
+          mkdir -p dist
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk dist/app-debug.apk
+          cp admin-app/app/build/outputs/apk/debug/app-debug.apk dist/admin-app-debug.apk
+          cp bot-app/app/build/outputs/apk/debug/app-debug.apk dist/bot-app-debug.apk
+          cp gallery-app/app/build/outputs/apk/debug/app-debug.apk dist/gallery-app-debug.apk
+          cp pyide-app/app/build/outputs/apk/debug/app-debug.apk dist/pyide-app-debug.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f dist/app-debug.apk dist/admin-app-debug.apk dist/bot-app-debug.apk dist/gallery-app-debug.apk dist/pyide-app-debug.apk
+          git commit -m "Build all APK artifacts [skip ci]" || echo "no changes"
+          git push origin HEAD:${GITHUB_REF_NAME}
